@@ -376,7 +376,7 @@ export const personalProjects: PersonalProject[] = [
     group: 'solo',
     title: 'Custom 4-in-1 55A AM32 ESC & Flight Controller Stack',
     description:
-      'Custom KiCad 9.0 PCB design for a 4-in-1 55A AM32 ESC and flight controller stack integrated with ELRS, optical flow/ToF, and dual u-blox M10 GPS avionics. Claude answered questions about the design and provided feedback on the layout and component selection. So high chance the PCB is wrong. A work in progress, finding and solving errors one at a time',
+      'Custom KiCad 9.0 PCB design for a 4-in-1 55A AM32 ESC and flight controller stack integrated with ELRS, optical flow/ToF, and dual u-blox M10 GPS avionics. Honestly, Claude answered questions about the design and provided feedback on the layout and component selection. So high chance the PCB is wrong. A work in progress, finding and solving errors one at a time.',
     tags: ['KiCad 9.0', 'PCB Design', 'Power Electronics', 'AM32', 'UAV Avionics'],
     coverImage: '/images/esc_pcb2.png',
     worksKey: 'am32-esc-stack',

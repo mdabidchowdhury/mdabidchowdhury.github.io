@@ -404,6 +404,30 @@ export const worksCollections: Record<string, WorksCollection> = {
           'Learn by Playing browser coding games hub featuring interactive SQL, Rust, and Python challenge games.',
         alt: 'Screenshot of Learn by Playing browser coding games hub for SQL, Rust, and Python',
       },
+      {
+        src: '/images/browser_games2.png',
+        caption:
+          'Sherlock Holmes: The SQL Sleuth — browser SQL detective game with live query editor and Scotland Yard archive schema.',
+        alt: 'Screenshot of Sherlock Holmes: The SQL Sleuth browser SQL detective game',
+      },
+      {
+        src: '/images/browser_games3.png',
+        caption:
+          'The Quartermaster — visual Rust ownership and borrow-checker puzzle game compiling flight-plan steps into live Rust code.',
+        alt: 'Screenshot of The Quartermaster Rust ownership puzzle game',
+      },
+      {
+        src: '/images/browser_games4.png',
+        caption:
+          'The SOC Logger — Pyodide (Python 3.12 WebAssembly) defensive telemetry audit simulator with interactive log datasets.',
+        alt: 'Screenshot of The SOC Logger Python telemetry audit game',
+      },
+      {
+        src: '/images/browser_games5.png',
+        caption:
+          'Red Team Operator CTF Laboratory — sandboxed companion lab with payload de-obfuscation workbench, regex rig, and HTTP builder.',
+        alt: 'Screenshot of Red Team Operator CTF Laboratory companion mode',
+      },
     ],
   },
   'bench-builds': {
