@@ -589,20 +589,23 @@ export default function App() {
                     })}
                 </div>
 
-                <p className="research-footnote">
-                  <span /> A selection of peer-reviewed and thesis research. Browse the{' '}
-                  <a
-                    href="#works"
-                    className="text-link"
-                    onClick={event => {
-                      event.preventDefault();
-                      navigateToTab('works');
-                    }}
-                  >
-                    Works gallery
-                  </a>{' '}
-                  for simulation and test figures.
-                </p>
+                <div className="research-footnote">
+                  <span aria-hidden="true" />
+                  <p>
+                    A selection of peer-reviewed and thesis research. Browse the{' '}
+                    <a
+                      href="#works"
+                      className="footnote-link"
+                      onClick={event => {
+                        event.preventDefault();
+                        navigateToTab('works');
+                      }}
+                    >
+                      Works gallery
+                    </a>{' '}
+                    for simulation and test figures.
+                  </p>
+                </div>
               </section>
 
               <section id="publications" className="content-section">
