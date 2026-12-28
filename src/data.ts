@@ -329,6 +329,8 @@ export type PersonalProject = {
   worksKey?: string;
   linkUrl?: string;
   linkLabel?: string;
+  pageUrl?: string;
+  pageLabel?: string;
   extraLinks?: { label: string; url: string }[];
 };
 
@@ -358,6 +360,18 @@ export const personalProjects: PersonalProject[] = [
   },
 
   // Solo Hardware & Software Projects (add photos to src/worksData.ts to enable Works gallery buttons)
+  {
+    id: 'dhaka-physarum',
+    group: 'solo',
+    title: 'Dhaka Physarum: Bio-Inspired Transit & Monsoon Simulator',
+    description:
+      'GPU-accelerated slime-mould (Physarum polycephalum) transport network simulator over Metropolitan Dhaka’s OSM rivers, 18 WorldPop hubs, and Copernicus GLO-30 DEM elevation — benchmarked against real Dhaka arterials + MRT Line 6, with a live WebGL2 browser simulator.',
+    tags: ['Taichi CUDA', 'WebGL2', 'Bio-Inspired Networks', 'NetworkX', 'Copernicus DEM', 'Interactive Sim'],
+    coverImage: '/assets/physarum/showcase_hero_card.webp',
+    pageUrl: './physarum.html',
+    pageLabel: 'Play Live & Case Study',
+    worksKey: 'dhaka-physarum',
+  },
   {
     id: 'esp32-radar-guard',
     group: 'solo',

@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#faf9f6" />
+<meta name="description" content="Dhaka Physarum: GPU-accelerated slime-mould transport network simulation and Copernicus DEM monsoon flood rerouting across Metropolitan Dhaka, with an interactive WebGL2 browser simulator." />
+<title>Dhaka Physarum — Bio-Inspired Transit &amp; Monsoon Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf9f6;
+  --card:#fcfcf8;
+  --ink:#292c28;
+  --muted:#7b7c73;
+  --muted-2:#93968c;
+  --faint:#aeafa4;
+  --border:#e5e5dc;
+  --border-2:#e0e2d7;
+  --accent:#b9643d;     /* rust — primary accent, matches live site */
+  --sage:#6b7960;       /* secondary sage-green */
+  --sage-2:#748068;
+  --tag-bg:#f0f2e9;
+  --tag-border:#dee2d5;
+  --radius:5px;
+  --radius-sm:3px;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'DM Sans', sans-serif;
+  font-size:15px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  font-synthesis:none;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4{
+  font-family:'DM Sans', sans-serif;
+  font-weight:600;
+  letter-spacing:-0.01em;
+  margin:0;
+}
+p{margin:0 0 1em 0;}
+a{color:inherit; text-decoration:none;}
+a.link, .abstract-block a, .foot-links a{color:var(--accent);}
+a.link:hover, .abstract-block a:hover{text-decoration:underline; text-underline-offset:3px;}
+img{max-width:100%; display:block;}
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px;}
+.serif-word{font-family:'Instrument Serif', Georgia, serif; font-style:italic; font-weight:400; color:var(--accent); letter-spacing:-0.01em;}
+
+.tag{
+  display:inline-block; font-size:10.5px; letter-spacing:0.02em;
+  padding:5px 9px; border:1px solid var(--tag-border); border-radius:var(--radius-sm); color:var(--sage-2);
+  margin:2px 4px 2px 0; background:var(--tag-bg);
+}
+.kicker{
+  display:flex; align-items:center; margin-bottom:14px;
+  font-size:11px; letter-spacing:0.14em; text-transform:uppercase; font-weight:600; color:var(--accent);
+}
+.kicker .dash{flex:0 0 6px; width:6px; height:6px; border-radius:50%; background:var(--accent); margin-right:9px;}
+
+/* ---------- NAV ---------- */
+nav{
+  position:sticky; top:0; z-index:50;
+  background:rgba(250,249,246,0.94); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+}
+.navrow{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 28px; max-width:1180px; margin:0 auto; gap:16px;
+}
+.brand{font-size:19px; font-weight:650; letter-spacing:-0.03em; white-space:nowrap;}
+.brand span{color:var(--accent);}
+.navlinks{display:flex; gap:20px; font-size:12.5px; flex-wrap:wrap;}
+.navlinks a{color:var(--muted);}
+.navlinks a:hover{color:var(--accent);}
+.navcta{font-size:12px; color:var(--muted); white-space:nowrap;}
+.navcta a{color:var(--accent);}
+.navcta a:hover{text-decoration:underline; text-underline-offset:3px;}
+@media(max-width:700px){
+  .navrow{padding:13px 18px; flex-wrap:wrap; gap:8px 14px;}
+  .navlinks{order:3; width:100%; gap:14px; font-size:12px; padding-top:4px; border-top:1px solid var(--border);}
+  .wrap{padding:0 18px;}
+}
+
+/* ---------- HERO ---------- */
+header.hero{padding:56px 0 0; border-bottom:1px solid var(--border);}
+.hero-meta{display:flex; flex-wrap:wrap; gap:8px 6px; margin-bottom:22px;}
+.hero-title{
+  font-size:clamp(36px, 6.2vw, 64px);
+  line-height:1.05; font-weight:650; letter-spacing:-0.025em;
+  margin-bottom:18px; max-width:820px;
+}
+.hero-sub{
+  max-width:700px; font-size:16px; color:#494b44; margin-bottom:8px;
+}
+.hero-authors{font-size:13px; color:var(--muted); margin-bottom:28px;}
+.hero-authors b{color:var(--ink); font-weight:600;}
+.hero-ctas{display:flex; gap:12px; flex-wrap:wrap; margin-bottom:44px;}
+.btn{
+  font-family:'DM Sans', sans-serif; font-size:13px; font-weight:500;
+  padding:11px 18px; border-radius:4px; border:1px solid var(--border-2);
+  color:var(--ink); background:transparent; cursor:pointer; display:inline-flex; align-items:center; gap:8px;
+  transition:background .2s, border-color .2s, color .2s;
+}
+.btn:hover{background:#edeee6;}
+.btn.solid{background:var(--accent); color:#fff8f2; border-color:var(--accent);}
+.btn.solid:hover{background:#985634; border-color:#985634;}
+
+.stat-grid{
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr));
+  gap:1px; background:var(--border); border:1px solid var(--border); margin-top:8px;
+}
+.stat{padding:20px 18px; background:var(--card);}
+.stat .num{font-size:23px; font-weight:650; color:var(--accent); letter-spacing:-0.01em;}
+.stat .lbl{font-size:11px; color:var(--muted); margin-top:5px; line-height:1.5;}
+.stat .src{font-size:10px; color:var(--faint); margin-top:7px;}
+
+/* ---------- SECTIONS ---------- */
+section{padding:52px 0; border-bottom:1px solid var(--border);}
+.sec-head{margin-bottom:28px; max-width:760px;}
+.sec-title{font-size:clamp(22px,3vw,30px); margin-bottom:12px; letter-spacing:-0.02em;}
+.sec-desc{color:#5b5e54; font-size:14px; max-width:680px;}
+
+/* ---------- INTERACTIVE PLAYGROUND ---------- */
+.sim-card{
+  background:var(--card);
+  border:1px solid var(--border-2);
+  border-radius:var(--radius);
+  overflow:hidden;
+  box-shadow:0 8px 28px rgba(41,44,40,0.045);
+}
+.sim-banner{
+  background:#f8efe9;
+  border-bottom:1px solid #e7cbb9;
+  color:#6c3419;
+  padding:11px 18px;
+  font-size:12.5px;
+  line-height:1.55;
+}
+.sim-banner code{
+  background:rgba(185,100,61,0.12);
+  padding:1px 5px;
+  border-radius:3px;
+  font-family:monospace;
+  font-size:11.5px;
+}
+.sim-layout{
+  display:grid;
+  grid-template-columns:minmax(0, 1.15fr) minmax(300px, 0.85fr);
+  align-items:stretch;
+}
+@media(max-width:920px){
+  .sim-layout{grid-template-columns:1fr;}
+}
+.sim-stage-col{
+  background:#090d14;
+  padding:18px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  border-right:1px solid var(--border);
+}
+@media(max-width:920px){
+  .sim-stage-col{border-right:none; border-bottom:1px solid var(--border); padding:14px;}
+}
+.sim-viewport{
+  position:relative;
+  width:100%;
+  max-width:460px;
+  aspect-ratio:400 / 572;
+  background:#0d1117;
+  border-radius:4px;
+  overflow:hidden;
+  border:1px solid #223044;
+  box-shadow:0 12px 32px rgba(0,0,0,0.42);
+  touch-action:none;
+}
+.sim-viewport canvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+}
+#sim-overlay{cursor:crosshair;}
+
+.sim-hud-top{
+  position:absolute;
+  top:10px;
+  left:10px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  pointer-events:none;
+  z-index:4;
+}
+.sim-pill{
+  font-size:11px;
+  font-weight:600;
+  color:#e2e8f0;
+  background:rgba(11,17,27,0.82);
+  border:1px solid rgba(71,85,105,0.65);
+  padding:4px 9px;
+  border-radius:999px;
+  backdrop-filter:blur(4px);
+}
+.sim-pill b{color:#22d3ee; font-weight:700; margin-left:4px;}
+
+.sim-hud-bottom{
+  position:absolute;
+  bottom:10px;
+  left:10px;
+  display:flex;
+  gap:6px;
+  pointer-events:none;
+  z-index:4;
+}
+.sim-pill.dim{color:#94a3b8; font-weight:500; font-size:10.5px;}
+
+.sim-legend-bar{
+  width:100%;
+  max-width:460px;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:8px 14px;
+  font-size:11px;
+  color:#94a3b8;
+}
+.sim-legend-bar span{display:inline-flex; align-items:center; gap:5px;}
+.swatch{display:inline-block; width:10px; height:10px; border-radius:2px;}
+.swatch.slime{background:linear-gradient(90deg,#0e7490,#2dd4bf,#fef08a);}
+.swatch.flood{background:#06b6d4;}
+.swatch.river{background:#13293d; border:1px solid #356791;}
+.swatch.mrt{background:#ec4899;}
+.swatch.hub{background:#f43f5e; border-radius:50%; border:1.5px solid #f8fafc;}
+
+.sim-controls{
+  padding:22px 22px 20px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+  background:var(--card);
+}
+.ctrl-block{
+  padding-bottom:16px;
+  border-bottom:1px solid var(--border);
+}
+.ctrl-block:last-child{padding-bottom:0; border-bottom:none;}
+.ctrl-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:8px;
+  margin-bottom:8px;
+}
+.ctrl-label{
+  font-size:11px;
+  font-weight:650;
+  text-transform:uppercase;
+  letter-spacing:0.08em;
+  color:var(--sage-2);
+}
+.ctrl-label.accent{color:var(--accent);}
+.ctrl-val{
+  font-size:13px;
+  font-weight:650;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+.ctrl-val.rust{color:var(--accent);}
+.ctrl-help{font-size:12px; color:var(--muted); margin:6px 0 0; line-height:1.5;}
+
+.slider-row{margin-bottom:11px;}
+.slider-row:last-child{margin-bottom:0;}
+.slider-meta{
+  display:flex;
+  justify-content:space-between;
+  font-size:12.5px;
+  color:#494b44;
+  margin-bottom:4px;
+}
+.slider-meta span:last-child{font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums;}
+
+input[type="range"]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  height:5px;
+  border-radius:999px;
+  background:#e2e3d9;
+  outline:none;
+  cursor:pointer;
+}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  appearance:none;
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  background:var(--accent);
+  border:2px solid #faf9f6;
+  box-shadow:0 1px 4px rgba(41,44,40,0.25);
+  cursor:pointer;
+}
+input[type="range"]::-moz-range-thumb{
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  background:var(--accent);
+  border:2px solid #faf9f6;
+  box-shadow:0 1px 4px rgba(41,44,40,0.25);
+  cursor:pointer;
+}
+input[type="range"].sage-slider::-webkit-slider-thumb{background:var(--sage);}
+input[type="range"].sage-slider::-moz-range-thumb{background:var(--sage);}
+
+.preset-row{
+  display:flex;
+  gap:6px;
+  margin-top:9px;
+  flex-wrap:wrap;
+}
+.chip-btn{
+  font-family:'DM Sans', sans-serif;
+  font-size:11.5px;
+  font-weight:550;
+  padding:5px 10px;
+  border-radius:3px;
+  border:1px solid var(--border-2);
+  background:var(--bg);
+  color:#4d5047;
+  cursor:pointer;
+  transition:all .16s;
+}
+.chip-btn:hover{border-color:var(--accent); color:var(--accent);}
+.chip-btn.active{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:#fff8f2;
+}
+
+.seg-group{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:6px;
+}
+.seg-btn{
+  font-family:'DM Sans', sans-serif;
+  font-size:12px;
+  font-weight:550;
+  padding:7px 8px;
+  border-radius:4px;
+  border:1px solid var(--border-2);
+  background:var(--bg);
+  color:var(--ink);
+  cursor:pointer;
+  text-align:center;
+  transition:all .16s;
+}
+.seg-btn:hover{background:#efefe7;}
+.seg-btn.active{
+  background:var(--ink);
+  border-color:var(--ink);
+  color:#faf9f6;
+}
+.seg-btn.rust.active{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:#fff8f2;
+}
+
+.toggle-list{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:8px;
+}
+@media(max-width:460px){
+  .toggle-list{grid-template-columns:1fr;}
+}
+.toggle-item{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:12.5px;
+  color:#3f423a;
+  padding:6px 8px;
+  border:1px solid var(--border);
+  border-radius:4px;
+  background:var(--bg);
+  cursor:pointer;
+  user-select:none;
+}
+.toggle-item input{accent-color:var(--sage); width:14px; height:14px; margin:0; cursor:pointer;}
+
+.action-row{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:8px;
+}
+.action-btn{
+  font-family:'DM Sans', sans-serif;
+  font-size:12.5px;
+  font-weight:550;
+  padding:9px 10px;
+  border-radius:4px;
+  border:1px solid var(--border-2);
+  background:var(--bg);
+  color:var(--ink);
+  cursor:pointer;
+  transition:background .16s, border-color .16s;
+}
+.action-btn:hover{background:#edeee6; border-color:#cfd2c4;}
+.action-btn.primary{background:var(--sage); border-color:var(--sage); color:#fff;}
+.action-btn.primary:hover{background:#596650;}
+
+/* ---------- FIGURE CARD ---------- */
+.fig-card{
+  background:var(--card); border:1px solid var(--border-2); border-radius:var(--radius);
+  overflow:hidden; transition:box-shadow .25s, transform .25s;
+}
+.fig-card:hover{box-shadow:0 8px 24px rgba(57,72,45,0.06); transform:translateY(-2px);}
+.fig-card img{width:100%; height:auto; display:block; border-bottom:1px solid var(--border);}
+.fig-cap{padding:15px 18px;}
+.fig-cap .fno{font-size:11px; color:var(--accent); font-weight:600; margin-bottom:4px;}
+.fig-cap p{font-size:13px; color:#6a6d62; margin:0; line-height:1.7;}
+
+/* ---------- TWO COL ---------- */
+.grid-2{display:grid; grid-template-columns:1.05fr 0.95fr; gap:36px; align-items:start;}
+.grid-2.rev{grid-template-columns:0.95fr 1.05fr;}
+@media(max-width:860px){.grid-2, .grid-2.rev{grid-template-columns:1fr;}}
+
+/* ---------- TABLE ---------- */
+table{width:100%; border-collapse:collapse; font-size:13px; background:var(--card);}
+th,td{padding:10px 12px; border:1px solid var(--border); text-align:left;}
+th{background:#f3f2ea; font-weight:600; font-size:11px; letter-spacing:0.02em; color:var(--muted); text-transform:none;}
+tr td:first-child{font-weight:550;}
+.table-wrap{overflow-x:auto; border:1px solid var(--border); border-radius:var(--radius);}
+.table-wrap table{border:none;}
+.table-wrap th,.table-wrap td{border:1px solid var(--border);}
+td.hl{color:var(--accent); font-weight:650;}
+
+/* ---------- MEDIA / VIDEO ---------- */
+.media-frame{
+  background:#0d1117; border-radius:var(--radius); border:1px solid var(--border-2);
+  position:relative; overflow:hidden; width:100%;
+}
+.media-frame.portrait{aspect-ratio:786 / 1124; max-height:540px;}
+.media-frame.landscape{aspect-ratio:16 / 10;}
+.media-frame video, .media-frame img{
+  width:100%; height:100%; object-fit:contain; display:block; background:#0d1117;
+}
+.media-tag{
+  position:absolute; top:10px; left:10px; font-size:10.5px;
+  color:#f2f2ec; background:rgba(13,17,23,0.78); border:1px solid rgba(255,255,255,0.14);
+  padding:4px 10px; border-radius:20px; z-index:3; pointer-events:none;
+}
+.media-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:20px;}
+@media(max-width:740px){.media-grid{grid-template-columns:1fr;}}
+.media-card{
+  background:var(--card); border:1px solid var(--border-2); border-radius:var(--radius);
+  overflow:hidden; display:flex; flex-direction:column;
+}
+.media-card .media-frame{border:none; border-radius:0; border-bottom:1px solid var(--border);}
+.media-card .fig-cap{flex:1;}
+
+/* ---------- SPEC LIST ---------- */
+.spec-list{list-style:none; margin:0; padding:0; border-top:1px solid var(--border);}
+.spec-list li{
+  display:flex; justify-content:space-between; gap:12px; padding:11px 0; border-bottom:1px solid var(--border);
+  font-size:13.5px;
+}
+.spec-list li span:first-child{color:var(--muted);}
+.spec-list li span:last-child{font-weight:550; text-align:right;}
+
+/* ---------- CONTRIB ---------- */
+.contrib-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:1px; background:var(--border); border:1px solid var(--border);}
+.contrib{background:var(--card); padding:22px;}
+.contrib .idx{font-size:11px; color:var(--accent); margin-bottom:8px; font-weight:650; font-family:monospace;}
+.contrib h4{font-size:15px; margin-bottom:8px; letter-spacing:-0.01em;}
+.contrib p{font-size:13px; color:#6a6d62; margin:0; line-height:1.7;}
+
+/* ---------- RESULT ROW ---------- */
+.result-row{display:grid; grid-template-columns:170px 1fr; gap:22px; padding:16px 0; border-bottom:1px solid var(--border);}
+.result-row:first-child{border-top:1px solid var(--border);}
+.result-row .rlabel{font-size:12px; font-weight:650; color:var(--accent);}
+.result-row .rval{font-size:13.5px; color:#4c4f46; line-height:1.7;}
+@media(max-width:640px){.result-row{grid-template-columns:1fr; gap:6px;}}
+
+/* ---------- ABSTRACT QUOTE ---------- */
+.abstract-block{
+  background:var(--card); border:1px solid var(--border-2); border-left:3px solid var(--sage);
+  padding:26px 28px; font-size:14px; color:#3a3d35; border-radius:0 var(--radius) var(--radius) 0;
+}
+.abstract-block .lbl{font-size:11px; text-transform:uppercase; letter-spacing:0.06em; font-weight:650; color:var(--sage-2); margin-bottom:10px;}
+
+/* ---------- FOOTER ---------- */
+footer{background:var(--bg); padding:52px 0 30px;}
+.foot-grid{display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:32px; margin-bottom:36px;}
+@media(max-width:760px){.foot-grid{grid-template-columns:1fr;}}
+.foot-links{list-style:none; padding:0; margin:0;}
+.foot-links li{margin-bottom:9px; font-size:13px; color:var(--muted);}
+.foot-links a:hover{text-decoration:underline; text-underline-offset:3px;}
+.foot-bottom{
+  display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  border-top:1px solid var(--border); padding-top:20px; font-size:11.5px; color:var(--faint);
+}
+.dot{display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--sage); margin-right:7px;}
+
+::selection{background:#ecd9ca;}
+code{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:0.9em; color:#5a4d41;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="navrow">
+    <div class="brand">Dhaka Physarum<span>.</span></div>
+    <div class="navlinks">
+      <a href="#play">Play Live</a>
+      <a href="#overview">Overview</a>
+      <a href="#geography">Geography</a>
+      <a href="#scorecard">Scorecard</a>
+      <a href="#monsoon">Monsoon</a>
+      <a href="#media">Media</a>
+    </div>
+    <div class="navcta"><a href="index.html">← Portfolio</a></div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-meta">
+      <span class="tag">Hobby Project</span>
+      <span class="tag">GPU Simulation</span>
+      <span class="tag">Taichi / WebGL2</span>
+      <span class="tag">Bio-Inspired Networks</span>
+      <span class="tag">Dhaka, Bangladesh</span>
+    </div>
+    <h1 class="hero-title">Dhaka <span class="serif-word">Physarum</span></h1>
+    <p class="hero-sub">Inspired by Tero et al.&rsquo;s (2010) famous Tokyo oat-flake experiment, this GPU simulation lets slime mould (<em>Physarum polycephalum</em>) grow transit networks across Metropolitan Dhaka&rsquo;s real rivers, WorldPop population hubs, and Copernicus elevation data. Compare bio-inspired arterial rings directly against Dhaka&rsquo;s road grid and MRT Line 6, then flood the eastern lowlands to watch corridors reroute onto the Madhupur Terrace in real time.</p>
+    <p class="hero-authors"><b>Md. Abid Chowdhury</b> — Independent GPU Simulation &amp; Computational Urbanism Project · Built with Taichi CUDA, NetworkX, &amp; WebGL2</p>
+    <div class="hero-ctas">
+      <a class="btn solid" href="#play">Play Live in Browser ↓</a>
+      <a class="btn" href="#scorecard">View Scorecard ↓</a>
+      <a class="btn" href="https://github.com/mdabidchowdhury" target="_blank" rel="noopener">GitHub Repo ↗</a>
+    </div>
+  </div>
+
+  <div class="wrap" style="padding:0;">
+    <div class="stat-grid">
+      <div class="stat"><div class="num">151.3 km</div><div class="lbl">Tero slime total length (3.41× MST)</div><div class="src">p4_scorecard.csv</div></div>
+      <div class="stat"><div class="num">8.61 km</div><div class="lbl">Tero mean hub distance (shortest)</div><div class="src">p4_scorecard.csv</div></div>
+      <div class="stat"><div class="num">100%</div><div class="lbl">Single-link fault tolerance (FT = 1.000)</div><div class="src">p4_scorecard.csv</div></div>
+      <div class="stat"><div class="num">430.9 km</div><div class="lbl">Real Dhaka arterials + MRT-6 (9.71× MST)</div><div class="src">OSM / p4_scorecard.csv</div></div>
+      <div class="stat"><div class="num">4.9 m / 28.4%</div><div class="lbl">Severe monsoon level &amp; flooded land</div><div class="src">Copernicus GLO-30 DEM</div></div>
+      <div class="stat"><div class="num">+18.1%</div><div class="lbl">High-ground corridor reinforcement</div><div class="src">Phase 5 Monsoon Run</div></div>
+    </div>
+  </div>
+</header>
+
+<section id="play">
+  <div class="wrap">
+    <div class="kicker"><span class="dash"></span> INTERACTIVE SIMULATOR</div>
+    <div class="sec-head">
+      <h2 class="sec-title">Play the simulation live in your browser</h2>
+      <p class="sec-desc">100,000+ Jeff Jones (2010) chemotaxis agents running on WebGL2 Transform Feedback over Dhaka&rsquo;s real OSM rivers, 18 WorldPop hubs, and Copernicus GLO-30 elevation map. Drag the Monsoon slider to inundate eastern lowlands, or paint new food hubs and flood roadblocks directly onto the city.</p>
+    </div>
+
+    <div class="sim-card">
+      <div id="sim-status-banner" class="sim-banner" hidden></div>
+      <div class="sim-layout">
+        <div class="sim-stage-col">
+          <div class="sim-viewport">
+            <canvas id="sim-canvas" aria-label="Interactive Dhaka Physarum WebGL2 simulation canvas"></canvas>
+            <canvas id="sim-overlay" aria-label="Dhaka neighborhood labels and MRT Line 6 overlay"></canvas>
+
+            <div class="sim-hud-top">
+              <div class="sim-pill">Flood Level <b id="hud-level">0.0 m</b></div>
+              <div class="sim-pill">Flooded Area <b id="hud-flood-pct">0.0%</b></div>
+            </div>
+            <div class="sim-hud-bottom">
+              <div class="sim-pill dim" id="hud-engine">WebGL2 · 100k</div>
+              <div class="sim-pill dim" id="hud-fps">-- fps</div>
+            </div>
+          </div>
+
+          <div class="sim-legend-bar" aria-label="Simulation map legend">
+            <span><i class="swatch slime"></i>Slime Filaments</span>
+            <span><i class="swatch flood"></i>Monsoon Flood (DEM)</span>
+            <span><i class="swatch river"></i>Permanent Rivers</span>
+            <span><i class="swatch mrt"></i>MRT Line 6</span>
+            <span><i class="swatch hub"></i>Population Hubs</span>
+          </div>
+        </div>
+
+        <div class="sim-controls">
+          <div class="ctrl-block">
+            <div class="ctrl-head">
+              <span class="ctrl-label accent">Monsoon Water Level (Copernicus DEM)</span>
+              <span class="ctrl-val rust" id="val-monsoon">0.0 m</span>
+            </div>
+            <input type="range" id="ctrl-monsoon" min="0" max="10" step="0.1" value="0" aria-label="Monsoon water level in meters" />
+            <div class="preset-row">
+              <button type="button" class="chip-btn" onclick="document.getElementById('ctrl-monsoon').value='0';document.getElementById('ctrl-monsoon').dispatchEvent(new Event('input'));">Dry (0.0 m)</button>
+              <button type="button" class="chip-btn" onclick="document.getElementById('ctrl-monsoon').value='4.9';document.getElementById('ctrl-monsoon').dispatchEvent(new Event('input'));">Severe (4.9 m)</button>
+              <button type="button" class="chip-btn" onclick="document.getElementById('ctrl-monsoon').value='7.5';document.getElementById('ctrl-monsoon').dispatchEvent(new Event('input'));">Extreme (7.5 m)</button>
+            </div>
+            <p class="ctrl-help">Cells with elevation &le; water level flood in cyan and act as strict zero-penetration barriers, pushing slime onto the central Madhupur Terrace.</p>
+          </div>
+
+          <div class="ctrl-block">
+            <div class="ctrl-head">
+              <span class="ctrl-label">Canvas Brush Mode</span>
+            </div>
+            <div class="seg-group" role="group" aria-label="Canvas paint brush mode">
+              <button type="button" class="seg-btn rust active" data-brush="food">Paint Food</button>
+              <button type="button" class="seg-btn" data-brush="flood">Roadblock</button>
+              <button type="button" class="seg-btn" data-brush="erase">Erase</button>
+            </div>
+            <p class="ctrl-help">Left-drag (or touch-drag) applies the selected brush; right-drag paints a flood barrier directly.</p>
+          </div>
+
+          <div class="ctrl-block">
+            <div class="ctrl-head">
+              <span class="ctrl-label">Slime Behavior (Jones 2010)</span>
+            </div>
+            <div class="slider-row">
+              <div class="slider-meta"><span>Sensor Angle</span><span id="val-sa">48°</span></div>
+              <input type="range" class="sage-slider" id="ctrl-sa" min="10" max="80" step="1" value="48" aria-label="Sensor angle in degrees" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-meta"><span>Sensor Distance</span><span id="val-sd">10 px</span></div>
+              <input type="range" class="sage-slider" id="ctrl-sd" min="3" max="30" step="1" value="10" aria-label="Sensor distance in pixels" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-meta"><span>Trail Decay</span><span id="val-decay">0.08</span></div>
+              <input type="range" class="sage-slider" id="ctrl-decay" min="0.02" max="0.20" step="0.005" value="0.08" aria-label="Trail decay rate" />
+            </div>
+          </div>
+
+          <div class="ctrl-block">
+            <div class="ctrl-head">
+              <span class="ctrl-label">Cartographic Overlays</span>
+            </div>
+            <div class="toggle-list">
+              <label class="toggle-item"><input type="checkbox" id="tog-mrt" checked />MRT Line 6</label>
+              <label class="toggle-item"><input type="checkbox" id="tog-labels" checked />Labels</label>
+              <label class="toggle-item"><input type="checkbox" id="tog-roads" checked />Roads</label>
+            </div>
+          </div>
+
+          <div class="ctrl-block">
+            <div class="ctrl-head">
+              <span class="ctrl-label">Agent Quality &amp; Controls</span>
+            </div>
+            <div class="seg-group" style="margin-bottom:10px;" role="group" aria-label="Agent count preset">
+              <button type="button" class="seg-btn" data-quality="mobile">Mobile (30k)</button>
+              <button type="button" class="seg-btn active" data-quality="balanced">Balanced (100k)</button>
+              <button type="button" class="seg-btn" data-quality="high">High (200k)</button>
+            </div>
+            <div class="action-row">
+              <button type="button" class="action-btn primary" id="btn-pause">Pause</button>
+              <button type="button" class="action-btn" id="btn-reset">Reset</button>
+              <button type="button" class="action-btn" id="btn-clear-flood">Clear Floods</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="overview">
+  <div class="wrap">
+    <div class="kicker"><span class="dash"></span> OVERVIEW</div>
+    <div class="grid-2">
+      <div>
+        <h2 class="sec-title">Two biological models, one constrained megacity.</h2>
+        <p class="sec-desc"><em>Physarum polycephalum</em> is a single-celled slime mould with no brain or central planner, yet it routinely solves shortest-path and fault-tolerant network design problems. This project implements and compares both canonical mathematical models on Metropolitan Dhaka&rsquo;s real urban geography.</p>
+        <p class="sec-desc">In the <strong>Jones (2010) particle swarm</strong>, 1,000,000 GPU agents sense chemoattractant ahead at left/center/right angles, rotate toward stronger trails, deposit pheromone, and diffuse across a 3&times;3 kernel while strictly bouncing off river and flood barriers. In the <strong>Tero et al. (2010) flow&ndash;conductance solver</strong>, a land-constrained planar mesh adapts tube conductances via Poiseuille flux feedback, pruning redundant links down to a lean, resilient metropolitan backbone.</p>
+      </div>
+      <div class="abstract-block">
+        <div class="lbl">Why Dhaka Is a Compelling Testbed</div>
+        <p>Unlike radial plains cities, Metropolitan Dhaka sits on a narrow north&ndash;south Pleistocene highland &mdash; the <strong>Madhupur Terrace</strong> &mdash; pinched tightly by the Turag River to the west, the Buriganga to the south, and the Balu River to the east, with Hatirjheel and Gulshan&ndash;Banani Lake cutting across its geographic center. Every year, monsoon surges submerge low-lying eastern and peripheral basins while concentrating traffic onto the dry central spine. Running slime-mould optimization over these exact hydrographic and topographic constraints reveals both how closely biological transport echoes MRT Line 6 and how aggressively urban mobility consolidates onto elevated ridges under flood stress.</p>
+      </div>
+    </div>
+
+    <div class="fig-card" style="margin-top:34px;">
+      <img loading="lazy" decoding="async" src="assets/physarum/showcase_hero_card.webp" alt="Three-panel summary showing Tero slime backbone versus MRT Line 6, 4.9 m monsoon flood corridor shift, and four-way scorecard bar charts." />
+      <div class="fig-cap">
+        <div class="fno">Fig. 1 — Executive Summary</div>
+        <p>Left: Converged Tero flow&ndash;conductance backbone (151.3 km) overlaid with Dhaka&rsquo;s real MRT Line 6 corridor. Center: Monsoon 4.9 m flood inundation and high-ground corridor shift. Right: Four-way quantitative comparison of network length, mean pairwise hub distance, and single-link fault tolerance.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="geography">
+  <div class="wrap">
+    <div class="kicker"><span class="dash"></span> GEOGRAPHY &amp; GRAPH EXTRACTION</div>
+    <div class="sec-head">
+      <h2 class="sec-title">Metric Dhaka grid, real barriers, and zero-dependency skeletonization</h2>
+      <p class="sec-desc">Every layer &mdash; rivers, population hubs, arterial roads, MRT Line 6 tracks, and elevation &mdash; is projected into a single north-up metric coordinate frame (<code>EPSG:32646</code>, UTM Zone 46N) so all distances and graph weights are exact kilometers.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="fig-card">
+        <img loading="lazy" decoding="async" src="assets/physarum/p2_dhaka_map_check.webp" alt="Phase 2 geographic verification map of Metropolitan Dhaka showing OSM rivers and 18 WorldPop population hubs in EPSG:32646." />
+        <div class="fig-cap">
+          <div class="fno">Fig. 2 — Geographic Verification Grid</div>
+          <p>North-up <code>EPSG:32646</code> grid (786 &times; 1124 px at 20 m/px) showing OSM river/lake masks (6.9% water) and the 18 WorldPop-derived Dhaka population hubs extracted via greedy non-maximum suppression.</p>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="font-size:17px; margin-bottom:14px;">Data &amp; Pipeline Specifications</h3>
+        <ul class="spec-list">
+          <li><span>Coordinate Reference System</span><span>EPSG:32646 (UTM 46N)</span></li>
+          <li><span>Domain Footprint</span><span>15.72 km &times; 22.48 km (20 m/px)</span></li>
+          <li><span>Desktop Raster Resolution</span><span>786 &times; 1124 px (Web: 400 &times; 572 px)</span></li>
+          <li><span>Hydrographic Barriers</span><span>OSM water polygons + rivers (6.9%)</span></li>
+          <li><span>Population Food Hubs</span><span>18 peaks from WorldPop BGD 2020 (100 m)</span></li>
+          <li><span>Elevation Dataset</span><span>Copernicus GLO-30 DEM (N23E090)</span></li>
+          <li><span>Infrastructure Baseline</span><span>OSM arterials (410.6 km) + MRT-6 (16 stn)</span></li>
+          <li><span>Skeleton Extraction</span><span>Custom 8-nbr scipy + NetworkX (no sknw)</span></li>
+          <li><span>Obstacle Invariant</span><span>Zero-penetration (trail[blocked] == 0.0)</span></li>
+        </ul>
+
+        <div class="contrib-grid" style="margin-top:24px;">
+          <div class="contrib">
+            <div class="idx">01 / SKELETONIZATION</div>
+            <h4>Custom Graph Extractor</h4>
+            <p>Adaptive thresholding + <code>skimage.morphology.skeletonize</code> feeds a pure <code>scipy.ndimage</code> 8-neighbor degree classifier that contracts junction clusters, traces chains, preserves parallel loops, and applies Ramer&ndash;Douglas&ndash;Peucker smoothing to eliminate diagonal staircase length bias.</p>
+          </div>
+          <div class="contrib">
+            <div class="idx">02 / ZERO PENETRATION</div>
+            <h4>Strict River Physics</h4>
+            <p>Both midpoint and endpoint sensing check the combined water + flood mask so slime agents never sense or tunnel across narrow canals like Hatirjheel or Dhanmondi Lake, enforcing realistic dry-land routing.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fig-card" style="margin-top:34px;">
+      <img loading="lazy" decoding="async" src="assets/physarum/p3_network_comparison.webp" alt="Three-panel Phase 3 comparison of extracted Jones slime skeleton, real Dhaka arterials and MRT Line 6, and direct spatial overlay." />
+      <div class="fig-cap">
+        <div class="fno">Fig. 3 — Spatial Alignment: Slime Skeleton vs. Real Infrastructure</div>
+        <p>Direct north-up spatial comparison between the extracted 1-pixel Jones slime skeleton, OpenStreetMap motorway/trunk/primary arterials plus MRT Line 6, and their geographic overlay across all 18 population hubs.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="scorecard">
+  <div class="wrap">
+    <div class="kicker"><span class="dash"></span> BENCHMARK SCORECARD</div>
+    <div class="sec-head">
+      <h2 class="sec-title">Slime vs. Urban Planners (Tero et al., 2010 Metrics)</h2>
+      <p class="sec-desc">All five networks are evaluated on the exact same 18 WorldPop-derived Dhaka population hubs in <code>EPSG:32646</code>, normalized against the Euclidean Minimum Spanning Tree (MST) baseline: total construction cost (<code>TL</code>), mean pairwise shortest-path distance (<code>MD</code>), single-link fault tolerance (<code>FT</code>), and transport efficiency per unit cost.</p>
+    </div>
+
+    <div class="table-wrap" style="margin-bottom:28px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Network</th>
+            <th>Hubs</th>
+            <th>Cost TL (km)</th>
+            <th>TL / TL<sub>MST</sub></th>
+            <th>Mean Dist MD (km)</th>
+            <th>MD / MD<sub>MST</sub></th>
+            <th>Fault Tolerance FT</th>
+            <th>Perf / Cost</th>
+            <th>Mean Snap (km)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Tero Flow-Conductance</td>
+            <td>18 / 18</td>
+            <td class="hl">151.26</td>
+            <td class="hl">3.41×</td>
+            <td class="hl">8.61</td>
+            <td class="hl">0.87×</td>
+            <td class="hl">1.000</td>
+            <td class="hl">0.336</td>
+            <td>0.00</td>
+          </tr>
+          <tr>
+            <td>Jones Agent Slime</td>
+            <td>18 / 18</td>
+            <td>172.09</td>
+            <td>3.88×</td>
+            <td>15.77</td>
+            <td>1.60×</td>
+            <td>0.924</td>
+            <td>0.161</td>
+            <td>0.21</td>
+          </tr>
+          <tr>
+            <td>Dhaka Arterials + MRT-6</td>
+            <td>18 / 18</td>
+            <td>430.90</td>
+            <td>9.71×</td>
+            <td>9.33</td>
+            <td>0.95×</td>
+            <td>0.993</td>
+            <td>0.109</td>
+            <td>0.52</td>
+          </tr>
+          <tr>
+            <td>Land-Constrained MST</td>
+            <td>18 / 18</td>
+            <td>48.13</td>
+            <td>1.08×</td>
+            <td>11.68</td>
+            <td>1.19×</td>
+            <td>0.000</td>
+            <td>0.778</td>
+            <td>0.00</td>
+          </tr>
+          <tr>
+            <td>Euclidean MST (Baseline)</td>
+            <td>18 / 18</td>
+            <td>44.40</td>
+            <td>1.00×</td>
+            <td>9.86</td>
+            <td>1.00×</td>
+            <td>0.000</td>
+            <td>1.000</td>
+            <td>0.00</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="fig-card" style="margin-bottom:28px;">
+      <img loading="lazy" decoding="async" src="assets/physarum/p4_slime_vs_planners.webp" alt="Four-way comparison map and normalized bar charts comparing Jones Agent Slime, Tero Flow-Conductance, Dhaka Arterials plus MRT-6, and Land-Constrained MST." />
+      <div class="fig-cap">
+        <div class="fno">Fig. 4 — Four-Way Transport Network Benchmark</div>
+        <p>Top: Extracted topologies for Jones Agent Slime, Tero Flow&ndash;Conductance, Dhaka Arterials + MRT-6, and Land-Constrained MST. Bottom: Normalized cost (<code>TL/TL<sub>MST</sub></code>), mean distance (<code>MD/MD<sub>MST</sub></code>), and single-link fault tolerance (<code>FT</code>) from <code>outputs/p4_scorecard.csv</code>.</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="result-row">
+        <div class="rlabel">3× Efficiency Advantage</div>
+        <div class="rval">The Tero Poiseuille solver achieves a shorter mean pairwise hub distance (<strong>8.61 km</strong> vs. <strong>9.33 km</strong>) and higher single-link fault tolerance (<strong>1.000</strong> vs. <strong>0.993</strong>) than Dhaka&rsquo;s real 430.9 km arterial + MRT-6 network using only <strong>151.3 km</strong> of corridors &mdash; delivering a <strong>3.08× higher performance-per-cost ratio</strong> (0.336 vs. 0.109).</div>
+      </div>
+      <div class="result-row">
+        <div class="rlabel">Organic Loops vs. Trees</div>
+        <div class="rval">Both Euclidean MST (44.4 km) and Land-Constrained MST (48.1 km) minimize track length, but suffer <strong>zero fault tolerance (FT = 0.000)</strong> &mdash; a single blocked link severs the city into disconnected islands. Even the decentralized Jones agent swarm naturally forms redundant arterial rings achieving <strong>92.4% fault tolerance</strong> at 172.1 km.</div>
+      </div>
+      <div class="result-row">
+        <div class="rlabel">Lake Crossing Value</div>
+        <div class="rval">Real Dhaka arterials cross Hatirjheel and Gulshan&ndash;Banani Lake via engineered bridges, whereas the pure-land <em>Physarum</em> models strictly route around every water pixel &mdash; directly quantifying the transit value of central lake bridges alongside the natural north&ndash;south corridor alignment with MRT Line 6.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="monsoon">
+  <div class="wrap">
+    <div class="kicker"><span class="dash"></span> MONSOON RESILIENCE</div>
+    <div class="sec-head">
+      <h2 class="sec-title">Dynamic rerouting under Copernicus GLO-30 DEM flooding</h2>
+      <p class="sec-desc">Raising Dhaka&rsquo;s water level to a severe monsoon stage of <strong>4.9 m</strong> inundates <strong>28.4%</strong> of dry land &mdash; submerging eastern floodplains (Badda, Rampura, Demra lowlands) and western fringes while leaving the central Pleistocene Madhupur Terrace dry. Without any global replanning, the 1M-agent swarm evacuates flooded corridors (strict <code>max = 0.0</code> trail penetration) and dynamically reinforces high-ground arteries by <strong>+18.1%</strong> in the Phase 5 benchmark (and <strong>+19.8%</strong> across the Showcase 03 HUD sweep).</p>
+    </div>
+
+    <div class="fig-card">
+      <img loading="lazy" decoding="async" src="assets/physarum/showcase_03_monsoon_diff.webp" alt="Three-panel monsoon flood rerouting figure showing dry baseline, 4.9 m inundated rerouted network, and red/gold corridor flux delta map." />
+      <div class="fig-cap">
+        <div class="fno">Fig. 5 — Dry Baseline vs. 4.9 m Monsoon Inundation &amp; Flux Delta</div>
+        <p>Panel A: Dry-season equilibrium network (0.0 m flood). Panel B: 4.9 m monsoon stage (28.4% land inundated in electric cyan) with reinforced high-ground arteries in gold. Panel C: Log-flux delta separating abandoned lowland veins (crimson) from reinforced Madhupur Ridge corridors (gold, +19.8% high-ground corridor load).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="media">
+  <div class="wrap">
+    <div class="kicker"><span class="dash"></span> SHOWCASE MEDIA</div>
+    <div class="sec-head">
+      <h2 class="sec-title">GPU-rendered simulation reels &amp; parameter space</h2>
+      <p class="sec-desc">Headless H.264 showcase captures rendered directly from the Taichi CUDA and sparse SciPy solvers on the full 786 &times; 1124 metric Dhaka grid, alongside the Jeff Jones (2010) morphological parameter sweep.</p>
+    </div>
+
+    <div class="media-grid">
+      <div class="media-card">
+        <div class="media-frame portrait">
+          <span class="media-tag">Tero Solver · 30 fps</span>
+          <video controls playsinline muted loop preload="metadata">
+            <source src="assets/physarum/showcase_01_tero_backbone.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div class="fig-cap">
+          <div class="fno">Clip 1 — Tero Flow-Conductance Pruning + MRT-6</div>
+          <p>Poiseuille conductance adaptation prunes a 6,000-edge land mesh down to Dhaka&rsquo;s 151 km redundant arterial backbone, fading in real MRT Line 6 at convergence.</p>
+        </div>
+      </div>
+
+      <div class="media-card">
+        <div class="media-frame portrait">
+          <span class="media-tag">1M Agents · 60 fps CUDA</span>
+          <video controls playsinline muted loop preload="metadata">
+            <source src="assets/physarum/showcase_02_jones_dhaka_labeled.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div class="fig-cap">
+          <div class="fno">Clip 2 — 1M-Agent Jones Swarm Across Dhaka</div>
+          <p>One million agents self-organize from uniform land dispersion into organic transit veins connecting all 18 Dhaka population hubs with zero river crossings.</p>
+        </div>
+      </div>
+
+      <div class="media-card">
+        <div class="media-frame portrait">
+          <span class="media-tag">Copernicus DEM · Live HUD</span>
+          <video controls playsinline muted loop preload="metadata">
+            <source src="assets/physarum/showcase_03_monsoon_hud.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div class="fig-cap">
+          <div class="fno">Clip 3 — Rising Monsoon Flood &amp; Ridge Rerouting</div>
+          <p>Three-stage monsoon simulation ramping water from 0.0 m to 4.9 m with live flooded-area telemetry and gold highlighting of reinforced Madhupur Terrace arteries.</p>
+        </div>
+      </div>
+
+      <div class="media-card">
+        <div class="media-frame portrait">
+          <span class="media-tag">Phase 1 · 3×3 Sweep</span>
+          <img loading="lazy" decoding="async" src="assets/physarum/p1_param_sweep.webp" alt="3x3 parameter sweep varying sensor angle (15, 30, 55 degrees) and sensor distance (6, 14, 24 pixels) in Jeff Jones Physarum." />
+        </div>
+        <div class="fig-cap">
+          <div class="fno">Fig. 6 — Jones (2010) Morphological Parameter Sweep</div>
+          <p>3 &times; 3 contact sheet sweeping sensor angle (15&deg;, 30&deg;, 55&deg;) against sensor distance (6, 14, 24 px) across 350,000 agents, illustrating transitions from fine cellular foam to thick transport veins.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="kicker"><span class="dash"></span> REFERENCES &amp; LINKS</div>
+    <div class="foot-grid">
+      <div>
+        <h2 class="sec-title" style="max-width:420px;">Bio-inspired transport modeling meets urban geography.</h2>
+        <p style="color:var(--muted); font-size:13.5px; max-width:430px; margin-top:14px;">Built as an independent GPU simulation &amp; interactive visualization project alongside my robotics and multiphysics research portfolio. Open-data inputs: OpenStreetMap, WorldPop (2020 UN-adjusted), and Copernicus GLO-30 DEM.</p>
+      </div>
+      <div>
+        <h4 style="color:var(--ink); font-size:12px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:14px;">Navigation</h4>
+        <ul class="foot-links">
+          <li><a class="link" href="index.html">← Back to Portfolio</a></li>
+          <li><a class="link" href="index.html#personal">Personal &amp; Side Projects ↗</a></li>
+          <li><a class="link" href="https://github.com/mdabidchowdhury" target="_blank" rel="noopener">GitHub ↗</a></li>
+          <li><a class="link" href="https://scholar.google.com/citations?hl=en&user=hT2Xo8AAAAAJ" target="_blank" rel="noopener">Google Scholar ↗</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 style="color:var(--ink); font-size:12px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:14px;">Foundational Papers</h4>
+        <ul class="foot-links">
+          <li>Tero, A. et al. (2010). <em>Rules for Biologically Inspired Adaptive Network Design.</em> Science, 327(5964), 439&ndash;442.</li>
+          <li>Jones, J. (2010). <em>Characteristics of Pattern Formation and Evolution in Approximations of Physarum Transport Networks.</em> Artificial Life, 16(2), 127&ndash;153.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <div><span class="dot"></span>Dhaka Physarum · Taichi CUDA + WebGL2 Interactive Port</div>
+      <div>&copy; 2026 &middot; Md. Abid Chowdhury &middot; Dhaka, Bangladesh</div>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/physarum/dhaka_sim.js" defer></script>
+</body>
+</html>

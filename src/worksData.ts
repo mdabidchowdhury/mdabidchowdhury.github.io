@@ -325,6 +325,38 @@ export const worksCollections: Record<string, WorksCollection> = {
   },
 
   // --- Solo Personal Projects ---
+  'dhaka-physarum': {
+    key: 'dhaka-physarum',
+    title: 'Dhaka Physarum: bio-inspired transit & monsoon simulator',
+    subtitle: 'Taichi CUDA + Tero Poiseuille solver across Dhaka rivers, WorldPop hubs & Copernicus DEM',
+    category: 'Personal Builds',
+    items: [
+      {
+        src: '/assets/physarum/showcase_hero_card.webp',
+        caption:
+          'Executive summary comparing Tero slime backbone vs. MRT Line 6, 4.9 m monsoon flood shift, and four-way transport scorecard.',
+        alt: 'Three-panel Dhaka Physarum summary comparing slime backbone, monsoon shift, and scorecard',
+      },
+      {
+        src: '/assets/physarum/p4_slime_vs_planners.webp',
+        caption:
+          'Four-way benchmark on 18 Dhaka WorldPop hubs comparing Jones Agent Slime, Tero Flow-Conductance, real Dhaka Arterials + MRT-6, and Land-Constrained MST.',
+        alt: 'Four-way Dhaka transport network comparison and normalized scorecard bar charts',
+      },
+      {
+        src: '/assets/physarum/showcase_03_monsoon_diff.webp',
+        caption:
+          'Copernicus GLO-30 DEM monsoon rerouting at 4.9 m inundation (28.4% flooded land) highlighting reinforced high-ground Madhupur Ridge corridors.',
+        alt: 'Dry baseline versus 4.9 m monsoon rerouted network and flux delta map for Dhaka',
+      },
+      {
+        src: '/assets/physarum/p3_network_comparison.webp',
+        caption:
+          'Extracted 1-px Physarum skeleton overlaid directly onto real Dhaka OSM arterials and MRT Line 6 in EPSG:32646.',
+        alt: 'Spatial overlay of extracted slime skeleton with Dhaka arterial roads and MRT Line 6',
+      },
+    ],
+  },
   'esp32-radar-guard': {
     key: 'esp32-radar-guard',
     title: 'ESP32-Edge-ML-Radar-Guard',

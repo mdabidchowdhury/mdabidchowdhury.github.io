@@ -105,6 +105,7 @@ export function PersonalView({ onOpenGallery }: PersonalViewProps) {
           {solo.map(project => {
             const galleryItems = getWorksItems(project.worksKey);
             const hasActions =
+              Boolean(project.pageUrl) ||
               Boolean(project.linkUrl) ||
               Boolean(project.extraLinks?.length) ||
               galleryItems.length > 0;
@@ -137,6 +138,16 @@ export function PersonalView({ onOpenGallery }: PersonalViewProps) {
                 </div>
                 {hasActions && (
                   <div className="card-actions">
+                    {project.pageUrl && (
+                      <a
+                        className="card-action-btn"
+                        href={project.pageUrl}
+                      >
+                        <Icon name="play" size={12} />
+                        {project.pageLabel || 'Project Page'}
+                        <Icon name="arrow" size={11} />
+                      </a>
+                    )}
                     {project.linkUrl && (
                       <a
                         className="card-action-btn"
